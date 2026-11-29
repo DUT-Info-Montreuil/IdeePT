@@ -3,7 +3,7 @@ require_once __DIR__ . '/../../Commun/Xss.php';
 
 class IdeeView 
 {
-  public function afficher(array $themeTag){
+  public function afficher(array $themeTag, ?Idee $idee){
     echo '<!DOCTYPE html>
     <html lang="fr">
       <head>
@@ -118,14 +118,11 @@ class IdeeView
               
             </td>
             <td>
-              <article class="idee">
-                <h1>Ceci est une proposition </h1>
-                <h3>Ceci est un placeHolder de description pour tester la taille max que peut atteindre le champ de texte, et si cela rend bien, voici si joint le début de la page wikipedia des Ornithorynque :  <br>L ornithorynque (Ornithorhynchus anatinus) est un animal semi-aquatique endémique de l est de l Australie et de la Tasmanie. C est l une des cinq espèces de l ordre des monotrèmes, seul ordre de mammifères qui pond des œufs au lieu de donner naissance à des petits complètement formés (les quatre autres espèces sont des échidnés). C est la seule espèce actuelle de la famille des Ornithorhynchidae et du genre Ornithorhynchus bien qu un grand nombre de fragments d espèces fossiles de cette famille et de ce genre aient été découverts.
-
-    L apparence fantasmagorique de ce mammifère pondant des œufs, à la mâchoire cornée ressemblant au bec d un canard, à queue évoquant un castor, qui lui sert à la fois de gouvernail dans l eau et de réserve de graisse, et à pattes de loutre a fortement surpris les explorateurs qui l ont découvert ; bon nombre de naturalistes européens ont cru à une plaisanterie. C est l un des rares mammifères venimeux : le mâle porte sur les pattes postérieures un aiguillon qui peut libérer du venin capable de paralyser une jambe humaine ou même de tuer un chien. Les traits originaux de l ornithorynque en font un sujet d études important pour mieux comprendre l évolution des espèces animales et en ont fait un des symboles de l Australie : il a été utilisé comme mascotte pour de nombreux évènements nationaux et il figure au verso de la pièce de monnaie de vingt cents australiens.
-
-    Jusqu au début du XXe siècle, il a été chassé pour sa fourrure mais il est à l heure actuelle protégé. Bien que les programmes de reproduction en captivité aient eu un succès très limité et qu il soit sensible aux effets de la pollution, l espèce n était pas considérée comme en danger jusque récemment ; depuis 2019, elle est décrite comme « quasi-menacée », et un rapport de l Australian Conservation Foundation (ACF) (en) de novembre 2020 a recommandé de la classer parmi les espèces menacées en vertu du code EPBC. </h3>
-              </article>
+              <article class="idee">';
+              if ($idee !== NULL){
+                $this->afficherIdee($idee);
+              }
+        echo '</article>
             </td>
             <td>
               <img class="buttonReaction" src="../ressource/img/like.png" alt="like">
@@ -137,5 +134,10 @@ class IdeeView
         
       </body>
     </html>';
+  }
+
+  private function afficherIdee(Idee $idee){
+    echo '<h1>'.e($idee->getTitre()).'</h1>';
+    echo '<h3>'.e($idee->getDescription()).'</h3>';
   }
 }
