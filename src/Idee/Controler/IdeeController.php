@@ -9,7 +9,7 @@ class IdeeController
     public function __construct(private IdeeRepository $repository, private IdeeView $vue) {}
 
     public function afficher(){
-        $this->vue->afficher();
+        $this->vue->afficher($this->repository->getThemeTag());
     }
 
 }

@@ -5,10 +5,16 @@ require_once __DIR__ . '/Idee.php';
 class IdeeRepository extends BDD
 {
     private $requete;
+    private $themeTag;
 
-     public function __construct(){
+    public function __construct(){
         parent::__construct();
-        $this->requete = NULL;}
+        $this->requete = NULL;
+        $this->themeTag = self::tagParTheme();
+    }
+
+    public function getThemeTag(){return $this->themeTag;}
+    
 
     public function findByThemeAndTag(string $theme, array $tag)
     {
@@ -37,5 +43,17 @@ class IdeeRepository extends BDD
             $ligne = $this->requete->fetch(PDO::FETCH_ASSOC);
         }
         return $ligne === false ? null : Idee::ligne($ligne);
+    }
+
+    private static function tagParTheme(){
+        $themetag = [];
+        $request = self::$pdo->prepare('SELECT nom, libelle From theme Natural Join caracteristique Natural Join tag');
+        $request->execute();
+        $ligne = $request->fetch(PDO::FETCH_ASSOC);
+        while ($ligne !== false){
+            $themetag[$ligne['nom']][] = $ligne['libelle'];
+            $ligne = $request->fetch(PDO::FETCH_ASSOC);
+        }
+        return $themetag;
     }
 }

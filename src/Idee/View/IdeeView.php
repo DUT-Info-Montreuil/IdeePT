@@ -1,8 +1,9 @@
 <?php
+require_once __DIR__ . '/../../Commun/Xss.php';
 
 class IdeeView 
 {
-  public function afficher(){
+  public function afficher(array $themeTag){
     echo '<!DOCTYPE html>
     <html lang="fr">
       <head>
@@ -50,12 +51,11 @@ class IdeeView
               <label for="theme">Choisir un thème :</label>
 
               <select id="theme" name="theme" required>
-                  <option value="" disabled selected>-- Sélectionner un thème --</option>
-                  <option value="theme1">Theme 1</option>
-                  <option value="theme2">Theme 2</option>
-                  <option value="theme3">Theme 3</option>
-                  <option value="theme4">Theme 4</option>
-              </select>
+                  <option value="" disabled selected>-- Sélectionner un thème --</option>';
+                  foreach($themeTag as $theme => $listetag){
+                    echo '<option value="'.e($theme).'">'.e($theme).'</option>';
+                  }
+        echo '</select>
 
               <p>Choisir les critères :</p>
 
