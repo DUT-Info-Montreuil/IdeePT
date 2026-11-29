@@ -8,22 +8,22 @@ class IdeeView
       <head>
         <meta charset="utf-8">
         <title>IdeePT</title>
-        <link rel="stylesheet" href="../../../CSS/header.css" />
-        <link rel="stylesheet" href="../../../CSS/body.css" />
-        <link rel="stylesheet" href="../../../CSS/recherche.css" />
+        <link rel="stylesheet" href="../CSS/header.css" />
+        <link rel="stylesheet" href="../CSS/body.css" />
+        <link rel="stylesheet" href="../CSS/recherche.css" />
       </head>
       <body>
         <header>
           <table>
             <tr>
               <td>
-                <a href="index.php" ><img src="../ressource/img/gptlogo.png" alt="logo" height="50" class="logo" ></a>
+                <a href="index.php?module=Accueil" ><img src="../ressource/img/gptlogo.png" alt="logo" height="50" class="logo" ></a>
               </td>
               <td>
-                <a href="index.php" >Accueil</a>
+                <a href="index.php?module=Accueil" >Accueil</a>
               </td>
               <td>
-                <a href="recherche.php" >Trouver Une Idée</a>
+                <a href="index.php?module=idee" >Trouver Une Idée</a>
               </td>
               <td>
                 <a href="favorie.php">Mes Favories</a>
@@ -45,7 +45,7 @@ class IdeeView
         <div class="formulaireDiv">
 
           
-          <form action="#" method="get">
+          <form action="index.php?module=idee" method="post">
 
               <label for="theme">Choisir un thème :</label>
 
@@ -95,7 +95,7 @@ class IdeeView
               
             </td>
             <td>
-              <img class="buttonReaction" src="../ressource/img/favori.png" alt="mettre en favorie">   <!--j'ai généré les image avec claud faudra les changé surtous que je pense ça risque d'être compiqué à cliquer dessus-->
+              <img class="buttonReaction" src="../ressource/img/favori.png" alt="mettre en favorie">   <!--jai généré les image avec claud faudra les changé surtous que je pense ça risque d être compiqué à cliquer dessus-->
             </td>
             <td>
               
@@ -136,6 +136,6 @@ class IdeeView
         
         
       </body>
-    </html>'
+    </html>';
   }
 }
