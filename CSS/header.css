@@ -1,0 +1,20 @@
+header a {
+  font-size: 2.5vm;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+header table {
+  width: 50%;
+  margin: 0 auto;
+}
+
+header .logo{
+  height: 30px;
+}
+
+header {
+    border: none;
+    width: 100%;
+    background-color: red;
+}

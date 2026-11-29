@@ -1,0 +1,20 @@
+.idee {
+  background-color: pink;
+  min-height: 300px;
+  max-width: 1000px;
+  min-height: 400px
+}
+
+.formulaireDiv {
+  margin: 10px;
+  /*background-color: rgb(60, 142, 37);   Pour mieux visualisé                  */  
+}
+
+.buttonReaction {
+  width: 100px;
+
+  /*revoir excatement se que font les 3 ligne suivant qui sont censé centrer les boutons*/
+  display: block; 
+  margin-left: auto;
+  margin-right: auto;
+}
