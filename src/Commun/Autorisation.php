@@ -6,8 +6,8 @@ class Autorisations{
 
 		$roles = [1,2];
 		$modules = ['compte', 'idee'];
-		$droit_admin = ['admin','utilisateur','connexion','ajouter','modifier_son_compte','modifier_tout_compte','supprimer_son_compte','supprimer_tout_compte','mot_de_passe_oublie','gerer_role'];
-		$droit_utilisateur = ['utilisateur','modifier_son_compte','supprimer_son_compte','mot_de_passe_oublie'];
+		$droit_admin = ['admin','utilisateur','connexion','ajouter','modifier','supprimer','mot_de_passe_oublie','gerer_role'];
+		$droit_utilisateur = ['utilisateur','modifier','supprimer','mot_de_passe_oublie'];
 
 		if (!in_array($role, $roles, true)) {
 			return false;

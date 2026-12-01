@@ -72,17 +72,9 @@ class CompteRouteur
 				$this->methode('POST');
 				$this->controller->modifier();
 				break;
-			case 'modifier_son_compte':
-				$this->methode('GET');
-				$this->controller->modifierSonCompte();
-				break;
 			case 'supprimer':
-				$this->methode('POST');
-				$this->controller->supprimer();
-				break;
-			case 'supprimer_son_compte':
 				$this->methode('GET');
-				$this->controller->supprimerSonCompte();
+				$this->controller->supprimer();
 				break;
 			case 'deconnecter':
 				$this->methode('GET');

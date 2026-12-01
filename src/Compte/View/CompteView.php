@@ -110,7 +110,7 @@ class CompteView
 		foreach ($comptes as $compte) {
 ?>
 		<section>
-			<h2><?= e($compte->getPseudo()) ?></h2>
+			<p><?= 'Compte ' . e($compte->getId()) . ' : ' . e($compte->getPseudo()) ?></p>
 			<p><?= e($compte->getMail()) ?></p>
 			<p>Rôle actuel : <?= e($compte->getRole()) ?></p>
 			<?php
@@ -135,7 +135,7 @@ class CompteView
 					}
 				?>
 				</select>
-				<button type="submit">Changer rôle</button>
+				<button type="submit">Changer le rôle</button>
 			</form>
 			<?php
 				}
@@ -161,9 +161,13 @@ class CompteView
 	public function afficherPageUtilisateur($compte): void {
 		$this->debutHtml('Bienvenue, utilisateur '. $compte->getPseudo());
 		?>
+		<form method="post" action="index.php?module=compte&amp;route=changer_role">
+			<input type="hidden" name="jeton" value="<?= e($_SESSION['jeton']) ?>">
+			<input type="hidden" name="id" value="<?= $compte->getId() ?>">
+		</form>
 		<a href="index.php?module=compte&amp;route=formulaire_modification">Modifier son compte</a>
 		<a href="index.php?module=compte&amp;route=deconnecter">Se déconnecter</a>
-		<a href="index.php?module=compte&amp;route=supprimer_son_compte">Supprimer son compte</a>
+		<a href="index.php?module=compte&amp;route=supprimer">Supprimer son compte</a>
 		<?php
 		$this->finHtml();
 	}

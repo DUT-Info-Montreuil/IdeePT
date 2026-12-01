@@ -137,17 +137,9 @@ class CompteController
 	public function modifier(): void {
 		$this->verifierCsrf();
 
-		$idSession = $_SESSION["id_compte"] ?? null;
+		$this->exiger('compte', 'modifier');
+
 		$id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
-
-		if ($idSession === $id) {
-			$this->exiger('compte', 'modifier_son_compte');
-		}
-		else {
-			$this->exiger('compte', 'modifier_tout_compte');
-		}
-
-
 		$pseudo = trim($_POST['pseudo'] ?? '');
 		$mail = trim($_POST['mail'] ?? '');
 		$mdp = $_POST['mdp'] ?? '';
@@ -169,18 +161,9 @@ class CompteController
 	}
 
 	public function supprimer(): void {
-		$this->verifierCsrf();
+		$this->exiger('compte', 'supprimer');
 
-		$idSession = $_SESSION["id_compte"] ?? null;
-		$id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
-
-		if ($idSession === $id) {
-			$this->exiger('compte', 'supprimer_son_compte');
-		}
-		else {
-			$this->exiger('compte', 'supprimer_tout_compte');
-		}
-
+		$id = (int) filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
 		$compte = $this->repository->findById($id);
 
 		if ($id === false) {
