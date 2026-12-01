@@ -9,7 +9,7 @@ class CompteController
 {
 	public function __construct(private CompteRepository $repository, private CompteView $vue) {}
 
-	private function exiger(string $module, string $action): void {
+	private function exiger(string $module, string $action): Compte {
 		$id = $_SESSION["id_compte"] ?? null;
 		if (!isset($id)) {
 			http_response_code(401);
@@ -26,13 +26,7 @@ class CompteController
 			http_response_code(403);
 			die('Accès refusé');
 		}
-	}
-
-	private function verifierPost(): void {
-		if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-			http_response_code(405);
- 			exit;
-		}
+		return $compte;
 	}
 
 	private function verifierCsrf(): void {
@@ -40,28 +34,6 @@ class CompteController
 			http_response_code(403);
 			exit('Jeton CSRF invalide');
 		}
-	}
-
-	public function inscrire(): void {
-		$this->verifierPost();
-		$this->verifierCsrf();
-     
-		$pseudo = trim($_POST['pseudo'] ?? '');
-		$mail = trim($_POST['mail'] ?? '');
-		$mdp = trim($_POST['mdp'] ?? '');
-		if ($pseudo == null ||$mail == null ||$mdp == null) {
-			http_response_code(400);
-			die('Données du formulaire incorrectes');
-		}
-
-		if ($this->repository->findByMail($mail) !== null) {
-			die('adresse mail deja prise');
-		}
-
-		$this->repository->inscrire(new Compte(0,$pseudo,$mail, $mdp,1));
-
-		header('Location: index.php?module=compte&route=formulaire_connexion');
-		exit;
 	}
 
 	public function formulaireInscription(): void {
@@ -72,8 +44,67 @@ class CompteController
 		$this->vue->afficherFormulaireConnexion();
 	}
 
+	public function formulaireMotDePasseOublie(): void {
+		$this->vue->afficherFormulaireMotDePasseOublie();
+	}
+
+	public function formulaireModification(int $id): void {
+		$compte = $this->repository->findById($id);
+		if ($compte === null) {
+			http_response_code(404);
+			die('Compte introuvable');
+		}
+		$this->vue->afficherFormulaireModification($compte,Autorisations::pageConnexion($compte->getRole()));
+	}
+
+	public function gerer_roles(): void {
+		$compte = $this->exiger('compte', 'roles');
+		$this->vue->afficherGestionRoles($this->repository->findAll());
+	}
+
+	public function pageAccueil(): void {
+		$this->vue->afficherPageAccueil();
+	}
+
+	public function pageUtilisateur(): void {
+		$compte = $this->exiger('compte', 'utilisateur');
+		$this->vue->afficherPageUtilisateur($compte);
+	}
+
+	public function pageAdmin(): void {
+		$compte = $this->exiger('compte', 'admin');
+		$this->vue->afficherPageAdmin($compte);
+	}
+
+
+
+
+	public function inscrire(): void {
+		$this->verifierCsrf();
+     
+		$pseudo = trim($_POST['pseudo'] ?? '');
+		$mail = trim($_POST['mail'] ?? '');
+		$mdp = trim($_POST['mdp'] ?? '');
+		if ($pseudo == null ||$mail == null ||$mdp == null) {
+			http_response_code(400);
+			die('Données du formulaire incorrectes');
+		}
+
+		if ($this->repository->findByPseudo($pseudo) !== null) {
+			die('Pseudo déjà pris');
+		}
+
+		if ($this->repository->findByMail($mail) !== null) {
+			die('Adresse mail déjà prise');
+		}
+
+		$this->repository->inscrire(new Compte(0,$pseudo,$mail, $mdp,2));
+
+		header('Location: index.php?module=compte&route=formulaire_connexion');
+		exit;
+	}
+
 	public function connexion(): void{
-		$this->verifierPost();
 		$this->verifierCsrf();
 
 		$mail = trim($_POST['mail'] ?? '');
@@ -90,13 +121,7 @@ class CompteController
 		exit;
 	}
 
-	public function boutonDeconnexion(){
-		$this->vue->afficherBoutonDeconnexion();
-	}
-
 	public function deconnecter() {
-		$this->verifierPost();
-		$this->verifierCsrf();
 		$_SESSION = [];
 		setcookie(session_name(), "", ["expires" => time() - 3600,"path" => "/","secure" => true,"httponly" => true,"samesite" => "Lax",]);
 		session_destroy();
@@ -104,35 +129,25 @@ class CompteController
 		exit;
 	}
 
-	public function pageAccueil(): void {
-		$compte = $this->exiger('compte', 'accueil');
-		$this->vue->afficherPageAccueil($compte);
-	}
-
-	public function pageUtilisateur(): void {
-		$compte = $this->exiger('compte', 'liste');
-		$this->vue->afficherPageUtilisateur($compte);
-	}
-
-	public function pageAdmin(): void {
-		$moi = $this->exiger('compte', 'admin');
-		$this->vue->afficherPageAdmin($moi, $this->repository->findAll());
-	}
-    
-	public function formulaireModification(int $id): void {
-		$compte = $this->repository->findById($id);
-		if ($compte === null) {
-			http_response_code(404);
-			exit('Compte introuvable');
-		}
-		$this->vue->afficherFormulaireModification($compte,Autorisations::pageConnexion($compte->getRole()));
+	public function motDePasseOublie() {
+		$this->verifierCsrf();
+		$mail = trim($_POST['mail'] ?? '');
 	}
 
 	public function modifier(): void {
-		$this->verifierPost();
 		$this->verifierCsrf();
 
-		$id = filter_var($_POST['id'] ?? null,FILTER_VALIDATE_INT,['options' => ['min_range' => 1]]);
+		$idSession = $_SESSION["id_compte"] ?? null;
+		$id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+
+		if ($idSession === $id) {
+			$this->exiger('compte', 'modifier_son_compte');
+		}
+		else {
+			$this->exiger('compte', 'modifier_tout_compte');
+		}
+
+
 		$pseudo = trim($_POST['pseudo'] ?? '');
 		$mail = trim($_POST['mail'] ?? '');
 		$mdp = $_POST['mdp'] ?? '';
@@ -154,10 +169,18 @@ class CompteController
 	}
 
 	public function supprimer(): void {
-		$this->verifierPost();
 		$this->verifierCsrf();
 
-		$id = filter_var($_POST['id'] ?? null,FILTER_VALIDATE_INT,['options' => ['min_range' => 1]]);
+		$idSession = $_SESSION["id_compte"] ?? null;
+		$id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+
+		if ($idSession === $id) {
+			$this->exiger('compte', 'supprimer_son_compte');
+		}
+		else {
+			$this->exiger('compte', 'supprimer_tout_compte');
+		}
+
 		$compte = $this->repository->findById($id);
 
 		if ($id === false) {
@@ -174,19 +197,13 @@ class CompteController
 		exit;
 	}
 
-	public function gerer_roles(): void {
-		$compte = $this->exiger('compte', 'roles');
-		$this->vue->afficherGestionRoles($compte,$this->repository->findAll());
-	}
-
 	public function changer_role(): void {
-		$this->verifierPost();
 		$this->verifierCsrf();
 
-		$this->exiger('compte', 'roles');
+		$this->exiger('compte', 'gerer_role');
 
 		$id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
-		$compte = $this->repository->findById($idCompteAModifier);
+		$compte = $this->repository->findById($id);
 
 		if ($id == null || $id <= 0) {
 			http_response_code(400);
@@ -197,17 +214,18 @@ class CompteController
 			die('Vous ne pouvez pas modifier votre role');
 		}
 
-		$nouveauRole = $_POST['role'] ?? '';
-		$rolesAutorises = [0, 1];
+		$role = filter_input(INPUT_POST, 'role', FILTER_VALIDATE_INT);
+		$rolesAutorises = [1, 2];
 
-		if ($role === false || $role === null || !in_array($nouveauRole, $rolesAutorises, true)) {
+		if ($role === false || $role === null || !in_array($role, $rolesAutorises, true)) {
 			http_response_code(400);
 			die("Ce rôle n'existe pas");
 		}
 
-		$this->repository->changerRole($id, $nouveauRole);
+		$this->repository->changerRole($id, $role);
 
 		header('Location: index.php?module=compte&route=gerer_roles');
 		exit;
 	}
+	
 }

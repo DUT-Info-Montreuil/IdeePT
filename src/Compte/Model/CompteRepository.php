@@ -12,6 +12,13 @@ class CompteRepository extends BDD
 		return $ligne === false ? null : self::versCompte($ligne);
 	}
 
+	public function findByPseudo(string $pseudo): ?Compte {
+		$requete = self::$pdo->prepare('SELECT * FROM Compte WHERE pseudo = :pseudo');
+		$requete->execute(['pseudo' => $pseudo]);
+		$ligne = $requete->fetch(PDO::FETCH_ASSOC);
+		return $ligne === false ? null : self::versCompte($ligne);
+	}
+
 	public function findByMail(string $mail): ?Compte {
 		$requete = self::$pdo->prepare('SELECT * FROM Compte WHERE mail = :mail');
 		$requete->execute(['mail' => $mail]);
@@ -20,13 +27,13 @@ class CompteRepository extends BDD
 	}
 
 	private static function versCompte(array $ligne): Compte {
-		return new Compte((int) $ligne['id'], $ligne['pseudo'], $ligne['mail'], $ligne['mdp'], $ligne['role']);
+		return new Compte((int) $ligne['id_compte'], $ligne['pseudo'], $ligne['mail'], $ligne['mdp'], $ligne['id_role']);
 	}
     
 	public function inscrire(Compte $compte): void {
-		$mdp = password_hash($utilisateur->getMDP(), PASSWORD_DEFAULT);
-		$requete = self::$pdo->prepare('INSERT INTO Compte(pseudo, mail, mdp) VALUES (:pseudo, :mail, :mdp)');
-		$requete->execute(['pseudo' => $utilisateur->getPseudo(),'mail' => $utilisateur->getMail(),'mdp' =>$mdp]);
+		$mdp = password_hash($compte->getMDP(), PASSWORD_DEFAULT);
+		$requete = self::$pdo->prepare('INSERT INTO Compte(pseudo, mail, mdp, id_role) VALUES (:pseudo, :mail, :mdp, 2)');
+		$requete->execute(['pseudo' => $compte->getPseudo(),'mail' => $compte->getMail(),'mdp' =>$mdp]);
 	}
 
 	public function modifier(int $id,string $pseudo,string $mail,string $mdp): void {
@@ -44,7 +51,7 @@ class CompteRepository extends BDD
 	}
 
 	public function findAll(): array {
-		$requete = self::$pdo->query('SELECT id_compte, pseudo, mail, mdp, role FROM Compte ORDER BY pseudo');
+		$requete = self::$pdo->query('SELECT id_compte, pseudo, mail, mdp, id_role FROM Compte ORDER BY pseudo');
 		$comptes = [];
 		while ($ligne = $requete->fetch(PDO::FETCH_ASSOC)) {
 			$comptes[] = $this->versCompte($ligne);

@@ -32,51 +32,54 @@ class CompteView
 
 	public function afficherFormulaireInscription(): void {
 		$this->debutHtml('Inscription');
-?>
+		?>
+
 		<form action="index.php?module=compte&route=inscrire" method="post" enctype="multipart/form-data">
 			<input type="hidden" name="jeton" value="<?= e($_SESSION["jeton"]) ?>">
 			<label for="pseudo">Pseudo</label>
 			<input type="text" id="pseudo" name="pseudo"required>
 			<label for="mail">Mail</label>
-			<input type="text" id="mail" name="mail"required>
+			<input type="email" id="mail" name="mail"required>
 			<label for="mdp">Mot de passe</label>
 			<input type="password" id="mdp" name="mdp"required>
 			<button type="submit">Envoyer</button>
 		</form>
 		<a href="index.php?module=compte&amp;route=formulaire_connexion">Se connecter</a>
-<?php
+		
+		<?php
 		$this->finHtml();
 	}
-
 
 	public function afficherFormulaireConnexion(): void {
 		$this->debutHtml('Connexion');
 ?>
 		<form action="index.php?module=compte&route=connecter" method="post" enctype="multipart/form-data">
 			<input type="hidden" name="jeton" value="<?= e($_SESSION["jeton"]) ?>">
-			<label for="pseudo">Pseudo</label>
-			<input type="text" id="pseudo" name="pseudo"required>
 			<label for="mail">Mail</label>
-			<input type="text" id="mail" name="mail"required>
+			<input type="email" id="mail" name="mail"required>
 			<label for="mdp">Mot de passe</label>
 			<input type="password" id="mdp" name="mdp"required>
  			<button type="submit">Envoyer</button>
 		</form>
+		<a href="index.php?module=compte&amp;route=formulaire_mot_de_passe_oublie">Mot de passe oublié ?</a>
 		<a href="index.php?module=compte&amp;route=formulaire_inscription">Créer un compte</a>
 <?php
 		$this->finHtml();
 	}
 
-
-    	public function afficherBoutonDeconnexion(): void {
+	public function afficherFormulaireMotDePasseOublie(): void {
+		$this->debutHtml('Mot de passe oublié');
 ?>
-		<form action="index.php?module=compte&route=deconnecter" method="post">
-        		<input type="hidden" name="jeton" value="<?= e($_SESSION['jeton']) ?>">
-        		<button type="submit">Deconnexion</button>
+		<form action="index.php?module=compte&route=mot_de_passe_oublie" method="post" enctype="multipart/form-data">
+			<input type="hidden" name="jeton" value="<?= e($_SESSION["jeton"]) ?>">
+			<label for="mail">Mail</label>
+			<input type="email" id="mail" name="mail"required>
+ 			<button type="submit">Envoyer code</button>
 		</form>
+		<a href="index.php?module=compte&amp;route=formulaire_connexion">Retour</a>
 <?php
+		$this->finHtml();
 	}
-
 
 	public function afficherFormulaireModification(Compte $compte, String $pageRetour): void {
 		$this->debutHtml('Modifier un compte');
@@ -87,27 +90,20 @@ class CompteView
 			<label for="pseudo">Pseudo :</label>
 			<input type="text" id="pseudo" name="pseudo" value="<?= e($compte->getPseudo()) ?>" required>
 			<label for="mail">Mail :</label>
-			<input type="text" id="mail" name="mail" value="<?= e($compte->getMail()) ?>" required>
+			<input type="email" id="mail" name="mail" value="<?= e($compte->getMail()) ?>" required>
 			<label for="mdp">Nouveau mot de passe :</label>
-			<input type="password" id="mot_de_passe" name="mdp">
+			<input type="password" id="mdp" name="mdp" required>
 			<button type="submit">Enregistrer</button>
 		</form>
-		<p><a href="index.php?module=compte&amp;route=<?= e($pageRetour) ?>">Retour</a></p>
-<?php
-		$this->finHtml();
-	}
-
-
-	public function afficherBoutonSupprimer(Compte $compte): void {
-?>
 		<form action="index.php?module=compte&amp;route=supprimer" method="post">
 			<input type="hidden" name="jeton" value="<?= e($_SESSION['jeton']) ?>">
 			<input type="hidden" name="id" value="<?= $compte->getId() ?>">
 			<button type="submit">Supprimer compte</button>
 		</form>
+		<p><a href="index.php?module=compte&amp;route=<?= e($pageRetour) ?>">Retour</a></p>
 <?php
+		$this->finHtml();
 	}
-
 
 	public function afficherGestionRoles(array $comptes): void {
 		$this->debutHtml('Gestion rôles');
@@ -120,7 +116,7 @@ class CompteView
 			<?php
 				if ($compte->getId() === (int) $_SESSION['id_compte']) {
 			?>
-			<p>Vous ne pouvez pas modifier votre role role</p>
+			<p>Vous ne pouvez pas modifier votre role</p>
 			<?php
 				} else {
 			?>
@@ -129,7 +125,7 @@ class CompteView
 				<input type="hidden" name="id" value="<?= $compte->getId() ?>">
 				<select name="role" required>
 				<?php
-					foreach ([0, 1] as $role) {
+					foreach ([1, 2] as $role) {
 						$selectionne = $role === $compte->getRole() ? ' selected' : '';
 				?>
 				<option value="<?= e($role) ?>"<?= $selectionne ?>>
@@ -148,8 +144,36 @@ class CompteView
 		<?php
 			}
 		?>
-		<p><a href="index.php?module=iut&amp;route=liste">Retour à la liste</a></p>
+		<p><a href="index.php?module=compte&amp;route=<?= Autorisations::pageConnexion($compte->getRole()) ?>">Retour</a></p>
 <?php
+		$this->finHtml();
+	}
+
+	public function afficherPageAccueil(): void {
+		$this->debutHtml('Bienvenue');
+		?>
+		<a href="index.php?module=compte&amp;route=formulaire_inscription">Créer un compte</a>
+		<a href="index.php?module=compte&amp;route=formulaire_connexion">Se connecter</a>
+		<?php
+		$this->finHtml();
+	}
+
+	public function afficherPageUtilisateur($compte): void {
+		$this->debutHtml('Bienvenue, utilisateur '. $compte->getPseudo());
+		?>
+		<a href="index.php?module=compte&amp;route=formulaire_modification">Modifier son compte</a>
+		<a href="index.php?module=compte&amp;route=deconnecter">Se déconnecter</a>
+		<a href="index.php?module=compte&amp;route=supprimer_son_compte">Supprimer son compte</a>
+		<?php
+		$this->finHtml();
+	}
+
+	public function afficherPageAdmin($compte): void {
+		$this->debutHtml('Bienvenue, admin '. $compte->getPseudo());
+		?>
+		<a href="index.php?module=compte&amp;route=deconnecter">Se déconnecter</a>
+		<a href="index.php?module=compte&amp;route=gerer_roles">Gérer role</a>
+		<?php
 		$this->finHtml();
 	}
 }

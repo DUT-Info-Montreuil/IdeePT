@@ -4,10 +4,10 @@ class Autorisations{
 
 	public static function peut(int $role ,string $module , string $action) : bool {
 
-		$roles = [0,1,2];
+		$roles = [1,2];
 		$modules = ['compte', 'idee'];
-		$droit_admin = ['accueil','liste','detail','ajouter','modifier','supprimer','formulaire_modification','formulaire_ajout'];
-		$droit_utilisateur = ['accueil','liste','detail','formulaire_modification'];
+		$droit_admin = ['admin','utilisateur','connexion','ajouter','modifier_son_compte','modifier_tout_compte','supprimer_son_compte','supprimer_tout_compte','mot_de_passe_oublie','gerer_role'];
+		$droit_utilisateur = ['utilisateur','modifier_son_compte','supprimer_son_compte','mot_de_passe_oublie'];
 
 		if (!in_array($role, $roles, true)) {
 			return false;
@@ -17,11 +17,7 @@ class Autorisations{
 			return false;
 		}
 
-		if ($module === 'compte' && $action === 'roles'){
-			return $role === 0;
-		}
-
-		if ($module === 'compte' && role === 0){
+		if ($module === 'compte' && $role === 1){
 			return true;
 		}
 
@@ -33,10 +29,10 @@ class Autorisations{
 	}
 
 	public static function pageConnexion(int $role): string {
-		if($role === 0) {
+		if($role === 1) {
 			return 'admin';
-		} else if($role === 1) {
-			return 'liste';
+		} else if($role === 2) {
+			return 'utilisateur';
 		} else {
 			return 'accueil';
 		}
