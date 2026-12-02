@@ -25,10 +25,7 @@ $module = isset($_GET['module']) ? $_GET['module'] : 'idee';
 if ($module === 'compte') {
 	$compteRouteur = new CompteRouteur(new CompteController(new CompteRepository(), new CompteView()));
 	$compteRouteur->router();
-
-session_start();
-
-if ($module=== 'idee') {
+elseif ($module=== 'idee') {
     $controler = new IdeeController(new IdeeRepository(), new IdeeView());
     $controler->afficher();
 }
